@@ -1,5 +1,7 @@
 # ATS job feed recipes
 
+[![AllMCPs Verified](https://allmcps.com/api/badge/career-site-job-feed?style=shield)](https://allmcps.com/mcp/career-site-job-feed)
+
 Working code for pulling job postings straight out of company applicant tracking systems —
 Greenhouse, Lever, Workday, Ashby, Workable, SmartRecruiters, Breezy, Personio, Pinpoint and
 Rippling — and doing something useful with them.
