@@ -1,0 +1,4 @@
+node_modules/
+watch-state.json
+new_jobs.csv
+*.log
