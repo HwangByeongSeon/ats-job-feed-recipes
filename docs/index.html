@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ATS Job Feed Recipes — read job postings straight from company career sites</title>
+<meta name="description" content="Working JavaScript and Python recipes for pulling job postings out of Greenhouse, Lever, Workday, Ashby, Workable, SmartRecruiters, Breezy, Personio, Pinpoint and Rippling — plus the raw public endpoints.">
+<meta name="allmcps-verification" content="allmcps-site-verification=career-site-job-feed:b737de99-8427-4bcd-8990-80dac22a4d06" />
+<link rel="canonical" href="https://hwangbyeongseon.github.io/ats-job-feed-recipes/">
+<style>
+  :root {
+    --bg: #ffffff; --fg: #1b1f24; --muted: #5b6673; --line: #e3e7ec;
+    --accent: #0b62d0; --code-bg: #f4f6f8; --card: #fafbfc;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12161b; --fg: #e6eaf0; --muted: #9aa6b4; --line: #262d36;
+      --accent: #6fb0ff; --code-bg: #1a2029; --card: #171d24;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 3rem 1.25rem 5rem; }
+  h1 { font-size: 2rem; line-height: 1.25; margin: 0 0 .5rem; letter-spacing: -.02em; }
+  h2 { font-size: 1.25rem; margin: 2.75rem 0 .75rem; letter-spacing: -.01em; }
+  p { margin: 0 0 1rem; }
+  a { color: var(--accent); }
+  .lede { color: var(--muted); font-size: 1.05rem; }
+  code, pre {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .875em;
+  }
+  code { background: var(--code-bg); padding: .12em .38em; border-radius: 4px; }
+  pre {
+    background: var(--code-bg); padding: .9rem 1rem; border-radius: 8px;
+    overflow-x: auto; border: 1px solid var(--line);
+  }
+  pre code { background: none; padding: 0; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; margin: 0 0 1rem; font-size: .93rem; }
+  th, td { text-align: left; padding: .5rem .7rem; border-bottom: 1px solid var(--line); }
+  th { font-weight: 600; color: var(--muted); font-size: .82rem; text-transform: uppercase; letter-spacing: .04em; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.total td { font-weight: 700; border-top: 2px solid var(--line); border-bottom: none; }
+  .note {
+    background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--accent);
+    padding: .85rem 1rem; border-radius: 0 8px 8px 0; margin: 0 0 1rem; color: var(--muted);
+  }
+  footer { margin-top: 3.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
+  img { max-width: 100%; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>ATS job feed recipes</h1>
+<p class="lede">
+  Working code for pulling job postings straight out of company applicant tracking systems —
+  Greenhouse, Lever, Workday, Ashby, Workable, SmartRecruiters, Breezy, Personio, Pinpoint and
+  Rippling — and doing something useful with them.
+</p>
+<p>
+  Source: <a href="https://github.com/HwangByeongSeon/ats-job-feed-recipes">github.com/HwangByeongSeon/ats-job-feed-recipes</a>.
+  Every script runs as-is.
+</p>
+
+<pre><code>export APIFY_TOKEN=...        # https://console.apify.com/settings/integrations
+python python/new_jobs_to_csv.py</code></pre>
+
+<h2>Why this exists</h2>
+<p>
+  Each of these platforms publishes an open JSON endpoint that the company's own careers page reads —
+  no key, no login, no scraping of rendered HTML. The awkward parts are everything around that.
+</p>
+<ul>
+  <li><strong>Every platform has a different shape.</strong> Greenhouse nests offices and departments;
+    Workday sends a POST and reports posting age as the string <code>"Posted 30+ Days Ago"</code>;
+    SmartRecruiters caps a response at 100 rows whatever <code>limit</code> you pass; Breezy answers
+    <code>403</code> for a board that does not exist, where everyone else uses <code>404</code>.</li>
+  <li><strong>Finding out who is on which platform is the actual work.</strong> There is no public
+    directory of Greenhouse or Personio boards. The slug is in a careers URL somewhere, if you can
+    find the careers URL.</li>
+  <li><strong>Dates are unreliable.</strong> Three of these ten platforms publish no posting date at
+    all, so any "posted in the last N days" filter has to decide what to do with rows whose age is
+    unknown.</li>
+</ul>
+
+<h2>Recipes</h2>
+<div class="scroll">
+<table>
+  <thead><tr><th>File</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><a href="https://github.com/HwangByeongSeon/ats-job-feed-recipes/blob/main/javascript/watch-companies.mjs"><code>javascript/watch-companies.mjs</code></a></td><td>Diff a shortlist between runs — what opened, what closed</td></tr>
+    <tr><td><a href="https://github.com/HwangByeongSeon/ats-job-feed-recipes/blob/main/javascript/salary-data.mjs"><code>javascript/salary-data.mjs</code></a></td><td>Postings that publish a pay range, normalised to an annual figure</td></tr>
+    <tr><td><a href="https://github.com/HwangByeongSeon/ats-job-feed-recipes/blob/main/python/one_company.py"><code>python/one_company.py</code></a></td><td>Every open role at one company, from its careers URL</td></tr>
+    <tr><td><a href="https://github.com/HwangByeongSeon/ats-job-feed-recipes/blob/main/python/new_jobs_to_csv.py"><code>python/new_jobs_to_csv.py</code></a></td><td>Only postings that appeared since the last run, appended to CSV</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="note">
+  These scripts call Apify Actors that bill per row delivered. Every script caps itself at a couple
+  of hundred rows and reads <code>MAX_ROWS</code> if you want more, so running an example does not
+  produce a surprise bill.
+</p>
+
+<h2>Coverage behind the Actors</h2>
+<p>
+  The registry the Actors bundle, as re-validated on 2026-08-19. It is a list of which company slug
+  sits on which platform — the part that is not available anywhere publicly.
+</p>
+<div class="scroll">
+<table>
+  <thead><tr><th>Platform</th><th class="num">Boards</th><th class="num">Live postings</th></tr></thead>
+  <tbody>
+    <tr><td>Greenhouse</td><td class="num">5,578</td><td class="num">179,052</td></tr>
+    <tr><td>Personio</td><td class="num">5,172</td><td class="num">41,685</td></tr>
+    <tr><td>SmartRecruiters</td><td class="num">4,334</td><td class="num">363,544</td></tr>
+    <tr><td>Breezy HR</td><td class="num">2,800</td><td class="num">47,301</td></tr>
+    <tr><td>Workday</td><td class="num">2,658</td><td class="num">595,820</td></tr>
+    <tr><td>Lever</td><td class="num">1,917</td><td class="num">63,622</td></tr>
+    <tr><td>Workable</td><td class="num">1,710</td><td class="num">77,339</td></tr>
+    <tr><td>Ashby</td><td class="num">1,596</td><td class="num">32,007</td></tr>
+    <tr><td>Rippling</td><td class="num">1,298</td><td class="num">18,647</td></tr>
+    <tr><td>Pinpoint</td><td class="num">618</td><td class="num">18,235</td></tr>
+    <tr class="total"><td>Total</td><td class="num">27,681</td><td class="num">1,437,252</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>Raw endpoints</h2>
+<p>
+  If you would rather call the platforms directly, these are the public endpoints. All of them answer
+  without a key. Replace <code>{company}</code> with the board slug.
+</p>
+<div class="scroll">
+<table>
+  <thead><tr><th>Platform</th><th>Endpoint</th></tr></thead>
+  <tbody>
+    <tr><td>Greenhouse</td><td><code>https://boards-api.greenhouse.io/v1/boards/{company}/jobs?content=true</code></td></tr>
+    <tr><td>Lever</td><td><code>https://api.lever.co/v0/postings/{company}?mode=json</code></td></tr>
+    <tr><td>Ashby</td><td><code>https://api.ashbyhq.com/posting-api/job-board/{company}?includeCompensation=true</code></td></tr>
+    <tr><td>SmartRecruiters</td><td><code>https://api.smartrecruiters.com/v1/companies/{company}/postings?limit=100&amp;offset=0</code></td></tr>
+    <tr><td>Workable</td><td><code>https://apply.workable.com/api/v1/widget/accounts/{company}?details=true</code></td></tr>
+    <tr><td>Breezy</td><td><code>https://{company}.breezy.hr/json</code></td></tr>
+    <tr><td>Personio</td><td><code>https://{company}.jobs.personio.de/search.json</code></td></tr>
+    <tr><td>Pinpoint</td><td><code>https://{company}.pinpointhq.com/postings.json</code></td></tr>
+    <tr><td>Rippling</td><td><code>https://api.rippling.com/platform/api/ats/v1/board/{company}/jobs</code></td></tr>
+    <tr><td>Workday</td><td><code>POST https://{tenant}.{cluster}.myworkdayjobs.com/wday/cxs/{tenant}/{site}/jobs</code></td></tr>
+  </tbody>
+</table>
+</div>
+<p>Two things that will bite you if you write your own client:</p>
+<ul>
+  <li><strong>SmartRecruiters</strong> returns at most 100 postings per response regardless of
+    <code>limit</code>. Page with <code>offset</code>, and take the real total from
+    <code>totalFound</code> rather than counting rows.</li>
+  <li><strong>Breezy</strong> returns <code>403</code>, not <code>404</code>, for a subdomain with no
+    board on it. Treating that as rate limiting and backing off turns a half-hour job into a
+    fourteen-hour one.</li>
+</ul>
+
+<h2>The Actors these recipes call</h2>
+<ul>
+  <li><a href="https://apify.com/starbright_overlap/ats-job-feed">Career Site Job Feed</a> — all ten platforms in one run, one row shape</li>
+  <li><a href="https://apify.com/starbright_overlap/new-jobs-feed">New Job Alerts</a> — only the postings that appeared since your previous run</li>
+  <li><a href="https://apify.com/starbright_overlap">All Actors</a></li>
+</ul>
+<p>
+  The flagship is also reachable as a remote MCP server at
+  <code>https://mcp.apify.com/?tools=starbright_overlap/ats-job-feed</code>.
+</p>
+
+<footer>
+  <p>
+    <a href="https://allmcps.com/mcp/career-site-job-feed"><img src="https://allmcps.com/api/badge/career-site-job-feed?style=directory" alt="AllMCPs" height="40"></a>
+  </p>
+  <p>Code is MIT. The endpoints listed here belong to their respective platforms.</p>
+</footer>
+
+</div>
+</body>
+</html>
