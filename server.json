@@ -1,0 +1,26 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.HwangByeongSeon/career-site-job-feed",
+  "title": "Career Site Job Feed",
+  "description": "Read job postings live from employer career sites across 10 applicant tracking systems.",
+  "version": "1.0.0",
+  "websiteUrl": "https://apify.com/starbright_overlap/ats-job-feed",
+  "repository": {
+    "url": "https://github.com/HwangByeongSeon/ats-job-feed-recipes",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.apify.com/?tools=starbright_overlap/ats-job-feed",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Apify API token, as 'Bearer <apify-api-token>'. Get one at https://console.apify.com/settings/integrations",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

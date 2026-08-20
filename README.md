@@ -3,8 +3,8 @@
 [![AllMCPs Verified](https://allmcps.com/api/badge/career-site-job-feed?style=shield)](https://allmcps.com/mcp/career-site-job-feed)
 
 Working code for pulling job postings straight out of company applicant tracking systems —
-Greenhouse, Lever, Workday, Ashby, Workable, SmartRecruiters, Breezy, Personio, Pinpoint and
-Rippling — and doing something useful with them.
+Greenhouse, Lever, Workday, Ashby, Workable, SmartRecruiters, Breezy, Personio, Recruitee,
+BambooHR, Pinpoint and Rippling — and doing something useful with them.
 
 Every script here runs as-is. Set `APIFY_TOKEN` and go.
 
@@ -73,18 +73,41 @@ Every recipe gets the same fields, whichever platform the job came from:
 
 Measured from live boards, not from vendor documentation. Useful before you build on any one of them:
 
-| Field | Workday | SmartRecruiters | Greenhouse | Workable | Lever | Ashby | Breezy | Personio | Pinpoint | Rippling |
-|---|---|---|---|---|---|---|---|---|---|---|
-| title, company, location | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes |
-| applyUrl | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes |
-| postedAt | partial | yes | yes | yes | yes | yes | yes | no | no | no |
-| department | no | yes | yes | yes | yes | yes | yes | yes | yes | yes |
-| employmentType | yes | yes | no | yes | yes | yes | yes | yes | yes | no |
-| descriptionText | no | no | yes | yes | yes | yes | no | no | yes | no |
-| salary | no | no | no | no | no | yes | yes | no | 37% | no |
+| Platform | Posting date | Description | Pay | Marked remote |
+|---|---|---|---|---|
+| Workday | 78.2% | no | no | no |
+| SmartRecruiters | yes | no | no | 7.7% |
+| Greenhouse | yes | yes | no | no |
+| Workable | yes | yes | no | 36.3% |
+| BambooHR | no | no | no | no |
+| Lever | yes | 94.7% | no | 4.8% |
+| Breezy HR | yes | no | 45.7% | 15.7% |
+| Personio | no | no | no | 8.8% |
+| Ashby | yes | yes | 38.9% | 54.2% |
+| Recruitee | yes | yes | 26.9% | 9.9% |
+| Rippling | no | no | no | 17.4% |
+| Pinpoint | no | yes | 42.5% | 8.8% |
 
-Workday's `partial` is the `"Posted 30+ Days Ago"` problem: an exact age becomes a timestamp, a
-vague one stays `null` rather than being invented.
+`title`, `company`, `location` and `applyUrl` come back on every row from every platform.
+
+**These are measured numbers, not a feature matrix.** Each row is every live board this project
+tracks for that platform — between 17,000 and 179,000 postings per platform, measured 2026-08-20.
+`yes` means 99.5% or more; `no` means the endpoint carries no such field at all.
+
+Three things the table is telling you:
+
+- **Four platforms publish pay, and none of them fills it most of the time.** Breezy and Pinpoint
+  come closest at 45.7% and 42.5%. Breezy and Ashby give you prose ("$28 – $100 / hour",
+  "$211.4K – $290.6K • Offers Equity"); Pinpoint and Recruitee give you separate minimum, maximum,
+  currency and period. If you are benchmarking, use the latter two.
+- **Half the platforms have no posting date.** Personio, Rippling, Pinpoint and BambooHR publish
+  none, and Workday dates only 78.2% of rows because it ships prose like "Posted 30+ Days Ago"
+  rather than a timestamp. Any freshness filter has to decide whether to drop undated rows or keep
+  them, and the honest default is to keep them.
+- **"Remote" is a real field on five platforms and a guess on the rest.** Ashby marks 54.2% of its
+  postings remote, which says more about who uses Ashby than about the job market. Where the
+  platform has no such field, the only option is matching the location string, which misses
+  "Anywhere" and misfires on "Remote Support Engineer, London office".
 
 ## Raw endpoints
 
@@ -101,13 +124,20 @@ without a key. Replace `{company}` with the board slug.
 | Breezy | `https://{company}.breezy.hr/json` |
 | Personio | `https://{company}.jobs.personio.de/search.json` |
 | Pinpoint | `https://{company}.pinpointhq.com/postings.json` |
+| Recruitee | `https://{company}.recruitee.com/api/offers/` |
+| BambooHR | `https://{company}.bamboohr.com/careers/list` |
 | Rippling | `https://api.rippling.com/platform/api/ats/v1/board/{company}/jobs` |
 | Workday | `POST https://{tenant}.{cluster}.myworkdayjobs.com/wday/cxs/{tenant}/{site}/jobs` |
 
-Two things that will bite you if you write your own client:
+Four things that will bite you if you write your own client:
 
 - **SmartRecruiters** returns at most 100 postings per response regardless of `limit`. Page with
   `offset`, and take the real total from `totalFound` rather than counting rows.
+- **Recruitee** keeps the salary object present with zeros when the employer skipped the field, so
+  a naive reader ships `"0 USD hour"` as a pay range. Treat `min <= 0 && max <= 0` as absent.
+- **BambooHR** splits its careers API in two. `/careers/list` has no posting date, description or
+  compensation; those live on `/careers/{id}/detail`, one request per posting. And its `isRemote`
+  field exists but is never populated — across 50,616 postings measured, not one had it set.
 - **Breezy** returns `403`, not `404`, for a subdomain with no board on it. Treating that as rate
   limiting and backing off turns a half-hour job into a fourteen-hour one.
 

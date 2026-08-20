@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ATS API comparison: salary, dates and remote flags measured</title>
+<meta name="description" content="Field-by-field comparison of 12 public ATS APIs — Greenhouse, Lever, Workday, Ashby and more — measured across 1,549,353 live job postings.">
+<link rel="canonical" href="https://hwangbyeongseon.github.io/ats-job-feed-recipes/ats-api-fields.html">
+<style>
+  :root {
+    --bg: #ffffff; --fg: #1b1f24; --muted: #5b6673; --line: #e3e7ec;
+    --accent: #0b62d0; --code-bg: #f4f6f8; --card: #fafbfc;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12161b; --fg: #e6eaf0; --muted: #9aa6b4; --line: #262d36;
+      --accent: #6fb0ff; --code-bg: #1a2029; --card: #171d24;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 3rem 1.25rem 5rem; }
+  h1 { font-size: 2rem; line-height: 1.25; margin: 0 0 .5rem; letter-spacing: -.02em; }
+  h2 { font-size: 1.25rem; margin: 2.75rem 0 .75rem; letter-spacing: -.01em; }
+  p { margin: 0 0 1rem; }
+  a { color: var(--accent); }
+  .lede { color: var(--muted); font-size: 1.05rem; }
+  code, pre {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .875em;
+  }
+  code { background: var(--code-bg); padding: .12em .38em; border-radius: 4px; }
+  pre {
+    background: var(--code-bg); padding: .9rem 1rem; border-radius: 8px;
+    overflow-x: auto; border: 1px solid var(--line);
+  }
+  pre code { background: none; padding: 0; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; margin: 0 0 1rem; font-size: .93rem; }
+  th, td { text-align: left; padding: .5rem .7rem; border-bottom: 1px solid var(--line); }
+  th { font-weight: 600; color: var(--muted); font-size: .82rem; text-transform: uppercase; letter-spacing: .04em; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.total td { font-weight: 700; border-top: 2px solid var(--line); border-bottom: none; }
+  .note {
+    background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--accent);
+    padding: .85rem 1rem; border-radius: 0 8px 8px 0; margin: 0 0 1rem; color: var(--muted);
+  }
+  footer { margin-top: 3.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
+  img { max-width: 100%; }
+</style>
+<style>
+  td.no { color: var(--muted); }
+  .q { font-weight: 600; margin: 2rem 0 .35rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Which ATS API gives you what</h1>
+<p class="lede">
+  Twelve applicant tracking systems publish an open JSON endpoint that their customers' careers
+  pages read. They do not publish the same fields, and the gaps are not documented anywhere. This
+  page is the measurement.
+</p>
+<p class="note">
+  Every percentage below was measured across <strong>every live board</strong> we track for that
+  platform — not a sample. Between 17,000 and 179,000 postings per platform,
+  <strong>1,549,353 in total</strong>, on 2026-08-20. <code>yes</code> means 99.5% or more;
+  <code>no</code> means the endpoint carries no such field at all.
+</p>
+
+<h2>The table</h2>
+<div class="scroll">
+<table>
+  <thead><tr>
+    <th>Platform</th><th>Posting date</th><th>Description</th><th>Pay</th><th>Marked remote</th><th>Postings measured</th>
+  </tr></thead>
+  <tbody>
+    <tr><td><strong>Workday</strong></td><td class="num">78.2%</td><td class="no">no</td><td class="no">no</td><td class="no">no</td><td class="num">41,683</td></tr>
+    <tr><td><strong>SmartRecruiters</strong></td><td>yes</td><td class="no">no</td><td class="no">no</td><td class="num">7.7%</td><td class="num">86,464</td></tr>
+    <tr><td><strong>Greenhouse</strong></td><td>yes</td><td>yes</td><td class="no">no</td><td class="no">no</td><td class="num">179,303</td></tr>
+    <tr><td><strong>Workable</strong></td><td>yes</td><td>yes</td><td class="no">no</td><td class="num">36.3%</td><td class="num">68,849</td></tr>
+    <tr><td><strong>BambooHR</strong></td><td class="no">no</td><td class="no">no</td><td class="no">no</td><td class="no">no</td><td class="num">50,616</td></tr>
+    <tr><td><strong>Lever</strong></td><td>yes</td><td class="num">94.7%</td><td class="no">no</td><td class="num">4.8%</td><td class="num">46,005</td></tr>
+    <tr><td><strong>Breezy HR</strong></td><td>yes</td><td class="no">no</td><td class="num">45.7%</td><td class="num">15.7%</td><td class="num">47,085</td></tr>
+    <tr><td><strong>Personio</strong></td><td class="no">no</td><td class="no">no</td><td class="no">no</td><td class="num">8.8%</td><td class="num">41,608</td></tr>
+    <tr><td><strong>Ashby</strong></td><td>yes</td><td>yes</td><td class="num">38.9%</td><td class="num">54.2%</td><td class="num">32,407</td></tr>
+    <tr><td><strong>Recruitee</strong></td><td>yes</td><td>yes</td><td class="num">26.9%</td><td class="num">9.9%</td><td class="num">21,621</td></tr>
+    <tr><td><strong>Rippling</strong></td><td class="no">no</td><td class="no">no</td><td class="no">no</td><td class="num">17.4%</td><td class="num">18,701</td></tr>
+    <tr><td><strong>Pinpoint</strong></td><td class="no">no</td><td>yes</td><td class="num">42.5%</td><td class="num">8.8%</td><td class="num">17,302</td></tr>
+  </tbody>
+</table>
+</div>
+<p><code>title</code>, <code>company</code>, <code>location</code> and an apply URL come back from every one of them.</p>
+
+<h2 class="q">Which ATS APIs publish salary?</h2>
+<p>
+  Four, and none of them fills it most of the time. They also disagree on <em>form</em>, which
+  matters more than the fill rate if you are benchmarking:
+</p>
+<ul>
+  <li><strong>Pinpoint (42.5%)</strong> and <strong>Recruitee (26.9%)</strong> store minimum,
+    maximum, currency and period as <em>separate numbers</em>. These are the two you can compute on.</li>
+  <li><strong>Breezy HR (45.7%)</strong> — the highest fill rate — and <strong>Ashby (38.9%)</strong>
+    return a human-written string: <code>"$28 – $100 / hour"</code>,
+    <code>"$211.4K – $290.6K • Offers Equity"</code>. Parsing those into numbers is guesswork about
+    currency, period and whether equity is included.</li>
+  <li>The other eight expose no compensation field at all. No scraper can invent one.</li>
+</ul>
+<p class="note">
+  Recruitee keeps the salary object present with zeros when the employer skipped the field, so a
+  naive reader ships <code>"0 USD hour"</code> as a pay range. Treat
+  <code>min &lt;= 0 &amp;&amp; max &lt;= 0</code> as absent.
+</p>
+
+<h2 class="q">Which ATS APIs give a real posting date?</h2>
+<p>
+  Seven date effectively everything. <strong>Personio, Rippling, Pinpoint and BambooHR publish no
+  date at all</strong>, and <strong>Workday dates only 78.2%</strong> of rows because it ships prose
+  — <code>"Posted Today"</code>, <code>"Posted 30+ Days Ago"</code> — instead of a timestamp. An
+  exact age can be converted; <code>30+</code> genuinely is unknown.
+</p>
+<p>
+  If you are building a "posted in the last 7 days" filter, that is a design decision, not a detail:
+  you either drop undated rows and silently lose a third of the market, or keep them and let the
+  filter mean less than it says. Saying which one you did is the honest option.
+</p>
+
+<h2 class="q">Which ATS APIs have a real "remote" field?</h2>
+<p>
+  Five publish a work-arrangement field the employer filled in: Ashby, Recruitee, Workable,
+  Pinpoint and SmartRecruiters. The other seven do not, so the only option there is pattern-matching
+  the location string — which misses <code>"Anywhere"</code> and misfires on
+  <code>"Remote Support Engineer, London office"</code>.
+</p>
+<p>
+  The spread between platforms says more about their customers than about the job market.
+  <strong>54.2% of Ashby postings are marked remote</strong>; Lever, where the flag has to be
+  inferred, resolves to 4.8%.
+</p>
+<p class="note">
+  BambooHR is the trap. It has an <code>isRemote</code> field, so a reader assumes it works.
+  Across <strong>50,616 postings measured, not one had it set.</strong>
+</p>
+
+<h2>The endpoints</h2>
+<p>All of these answer without a key. Replace <code>{company}</code> with the board slug.</p>
+<div class="scroll">
+<table>
+  <thead><tr><th>Platform</th><th>Endpoint</th></tr></thead>
+  <tbody>
+    <tr><td>Greenhouse</td><td><code>https://boards-api.greenhouse.io/v1/boards/{company}/jobs?content=true</code></td></tr>
+    <tr><td>Lever</td><td><code>https://api.lever.co/v0/postings/{company}?mode=json</code></td></tr>
+    <tr><td>Ashby</td><td><code>https://api.ashbyhq.com/posting-api/job-board/{company}?includeCompensation=true</code></td></tr>
+    <tr><td>SmartRecruiters</td><td><code>https://api.smartrecruiters.com/v1/companies/{company}/postings?limit=100&amp;offset=0</code></td></tr>
+    <tr><td>Workable</td><td><code>https://apply.workable.com/api/v1/widget/accounts/{company}?details=true</code></td></tr>
+    <tr><td>Breezy HR</td><td><code>https://{company}.breezy.hr/json</code></td></tr>
+    <tr><td>Personio</td><td><code>https://{company}.jobs.personio.de/search.json</code></td></tr>
+    <tr><td>Recruitee</td><td><code>https://{company}.recruitee.com/api/offers/</code></td></tr>
+    <tr><td>BambooHR</td><td><code>https://{company}.bamboohr.com/careers/list</code></td></tr>
+    <tr><td>Pinpoint</td><td><code>https://{company}.pinpointhq.com/postings.json</code></td></tr>
+    <tr><td>Rippling</td><td><code>https://api.rippling.com/platform/api/ats/v1/board/{company}/jobs</code></td></tr>
+    <tr><td>Workday</td><td><code>POST https://{tenant}.{cluster}.myworkdayjobs.com/wday/cxs/{tenant}/{site}/jobs</code></td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>Things that will bite you</h2>
+<ul>
+  <li><strong>SmartRecruiters</strong> returns at most 100 postings per response whatever
+    <code>limit</code> you pass. Page with <code>offset</code>, and take the real count from
+    <code>totalFound</code> rather than counting rows.</li>
+  <li><strong>Breezy HR</strong> answers <code>403</code>, not <code>404</code>, for a subdomain with
+    no board on it. Treating that as rate limiting will make you back off from boards that simply
+    do not exist.</li>
+  <li><strong>Workday</strong> saturates <code>total</code> at 2000 and keeps serving rows past the
+    end of the list, so probing offsets until a page comes back empty never terminates. The
+    <code>facets</code> counts are the real total. Site names are case-insensitive, so the same
+    board arrives twice unless you lowercase the key.</li>
+  <li><strong>BambooHR</strong> splits its API in two. <code>/careers/list</code> has no date,
+    description or compensation; those live on <code>/careers/{id}/detail</code>, one request per
+    posting.</li>
+  <li><strong>Finding out who is on which platform is the actual work.</strong> There is no public
+    directory of Greenhouse or Personio boards. Slugs live in careers URLs, and the Wayback CDX
+    index is the practical source — but it sorts by <code>urlkey</code>, so a domain's own pages
+    fill the first pages and customer subdomains sit deep in the index. Reading only the first few
+    pages is how you conclude a platform "has no public boards" when it has thousands.</li>
+</ul>
+
+<h2>Running any of this</h2>
+<p>
+  The code behind these measurements is open:
+  <a href="https://github.com/HwangByeongSeon/ats-job-feed-recipes">github.com/HwangByeongSeon/ats-job-feed-recipes</a>.
+  If you would rather not maintain twelve clients and a board registry, the same engine runs as a
+  hosted Actor that emits one row shape across every platform above —
+  <a href="https://apify.com/starbright_overlap/ats-job-feed">Career Site Job Feed</a>, or
+  <a href="https://apify.com/starbright_overlap/new-jobs-feed">New Job Alerts</a> if you only want
+  what changed since your last run.
+</p>
+<p>Single-platform Actors, if you only need one:
+  <a href="https://apify.com/starbright_overlap/greenhouse-jobs-scraper">Greenhouse</a> ·
+  <a href="https://apify.com/starbright_overlap/lever-jobs-scraper">Lever</a> ·
+  <a href="https://apify.com/starbright_overlap/ashby-jobs-scraper">Ashby</a> ·
+  <a href="https://apify.com/starbright_overlap/workday-jobs-scraper">Workday</a> ·
+  <a href="https://apify.com/starbright_overlap/workable-jobs-scraper">Workable</a> ·
+  <a href="https://apify.com/starbright_overlap/smartrecruiters-jobs-scraper">SmartRecruiters</a> ·
+  <a href="https://apify.com/starbright_overlap/breezy-hr-jobs-scraper">Breezy HR</a> ·
+  <a href="https://apify.com/starbright_overlap/personio-jobs-scraper">Personio</a> ·
+  <a href="https://apify.com/starbright_overlap/recruitee-jobs-scraper">Recruitee</a> ·
+  <a href="https://apify.com/starbright_overlap/rippling-jobs-scraper">Rippling</a> ·
+  <a href="https://apify.com/starbright_overlap/pinpoint-jobs-scraper">Pinpoint</a>
+</p>
+
+<h2>How this was measured</h2>
+<p>
+  Each platform's board registry was walked in full and every live board's listing endpoint was
+  read once. A field counts as present when the parsed row carries a non-null value for it, using
+  the same normalizer across all twelve platforms so the columns are comparable. Boards that
+  answered with an error or returned no postings were excluded rather than counted as zeros.
+</p>
+<p>
+  The numbers move. Boards close at roughly 0.6% every day and a half, and employers fill fields
+  differently over time. The date on this page is the date it was measured.
+</p>
+
+<footer>
+  Measured 2026-08-20 across 1,549,353 live postings ·
+  <a href="./">Recipes and code</a> ·
+  <a href="https://github.com/HwangByeongSeon/ats-job-feed-recipes">GitHub</a>
+</footer>
+
+</div>
+</body>
+</html>
