@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://hwangbyeongseon.github.io/ats-job-feed-recipes/sitemap.xml

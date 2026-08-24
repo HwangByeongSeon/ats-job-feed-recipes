@@ -6,6 +6,10 @@ Working code for pulling job postings straight out of company applicant tracking
 Greenhouse, Lever, Workday, Ashby, Workable, SmartRecruiters, Breezy, Personio, Recruitee,
 BambooHR, Pinpoint and Rippling — and doing something useful with them.
 
+**[Which ATS API gives you what](https://hwangbyeongseon.github.io/ats-job-feed-recipes/ats-api-fields.html)** — salary, posting dates and
+remote flags across all twelve platforms, measured across 1,549,353 live postings. Nothing else
+publishes these numbers, so start there if you are choosing which platform to build on.
+
 Every script here runs as-is. Set `APIFY_TOKEN` and go.
 
 ```bash
@@ -72,6 +76,9 @@ Every recipe gets the same fields, whichever platform the job came from:
 ## What each platform actually publishes
 
 Measured from live boards, not from vendor documentation. Useful before you build on any one of them:
+
+*The same table, with the reasoning behind each column, is on the
+[full reference page](https://hwangbyeongseon.github.io/ats-job-feed-recipes/ats-api-fields.html).*
 
 | Platform | Posting date | Description | Pay | Marked remote |
 |---|---|---|---|---|
