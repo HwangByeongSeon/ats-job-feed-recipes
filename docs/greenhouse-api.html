@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Greenhouse jobs API: what it actually returns</title>
+<meta name="description" content="Greenhouse jobs API: what the public endpoint returns and what it does not, measured across every live board in our registry.">
+<link rel="canonical" href="https://hwangbyeongseon.github.io/ats-job-feed-recipes/greenhouse-api.html">
+<style>
+  :root {
+    --bg: #ffffff; --fg: #1b1f24; --muted: #5b6673; --line: #e3e7ec;
+    --accent: #0b62d0; --code-bg: #f4f6f8; --card: #fafbfc;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12161b; --fg: #e6eaf0; --muted: #9aa6b4; --line: #262d36;
+      --accent: #6fb0ff; --code-bg: #1a2029; --card: #171d24;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 3rem 1.25rem 5rem; }
+  h1 { font-size: 2rem; line-height: 1.25; margin: 0 0 .5rem; letter-spacing: -.02em; }
+  h2 { font-size: 1.25rem; margin: 2.75rem 0 .75rem; letter-spacing: -.01em; }
+  p { margin: 0 0 1rem; }
+  a { color: var(--accent); }
+  .lede { color: var(--muted); font-size: 1.05rem; }
+  code, pre {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .875em;
+  }
+  code { background: var(--code-bg); padding: .12em .38em; border-radius: 4px; }
+  pre {
+    background: var(--code-bg); padding: .9rem 1rem; border-radius: 8px;
+    overflow-x: auto; border: 1px solid var(--line);
+  }
+  pre code { background: none; padding: 0; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; margin: 0 0 1rem; font-size: .93rem; }
+  th, td { text-align: left; padding: .5rem .7rem; border-bottom: 1px solid var(--line); }
+  th { font-weight: 600; color: var(--muted); font-size: .82rem; text-transform: uppercase; letter-spacing: .04em; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.total td { font-weight: 700; border-top: 2px solid var(--line); border-bottom: none; }
+  .note {
+    background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--accent);
+    padding: .85rem 1rem; border-radius: 0 8px 8px 0; margin: 0 0 1rem; color: var(--muted);
+  }
+  footer { margin-top: 3.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
+  img { max-width: 100%; }
+</style>
+<style>
+  .no { color: var(--muted); }
+  dt { font-weight: 600; margin-top: 1rem; }
+  dd { margin: .2rem 0 0; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<p style="margin-bottom:.4rem"><a href="./ats-api-fields.html">← All twelve ATS APIs compared</a></p>
+<h1>Greenhouse jobs API</h1>
+<p class="lede">The most widely used of the twelve here, and the one whose listing endpoint hands back full descriptions in the same call. If you are building one integration and want it to cover the most employers, this is where to start.</p>
+
+<h2>The endpoint</h2>
+<pre><code>GET https://boards-api.greenhouse.io/v1/boards/{company}/jobs?content=true</code></pre>
+<p>No key, no login. The slug is the path segment in <code>job-boards.greenhouse.io/{company}</code> — older boards still live at <code>boards.greenhouse.io/{company}</code>, same slug.</p>
+<pre><code>curl -s 'https://boards-api.greenhouse.io/v1/boards/acme/jobs?content=true'</code></pre>
+
+<h2>What it returns, measured</h2>
+<p class="note">
+  Measured across <strong>every live Greenhouse board in our registry — 179,303 postings from
+  5,751 boards</strong>, not a sample. <code>yes</code> means 99.5% or more; <code>no</code>
+  means the field does not exist on this endpoint.
+</p>
+<div class="scroll">
+<table>
+  <thead><tr><th>Field</th><th>Greenhouse</th></tr></thead>
+  <tbody>
+    <tr><td>Posting date</td><td>yes</td></tr>
+    <tr><td>Description</td><td>yes</td></tr>
+    <tr><td>Pay</td><td><span class="no">no</span></td></tr>
+    <tr><td>Marked remote</td><td><span class="no">no</span></td></tr>
+  </tbody>
+</table>
+</div>
+<p>Title, company, location and an apply URL come back on every row.</p>
+
+<h2>What it is good at</h2>
+<p>Descriptions come back on <strong>100%</strong> of postings when you pass <code>content=true</code>, so a single request per board gives you a corpus you can search. Every posting is dated.</p>
+
+<h2>Where it falls short</h2>
+<p>No compensation field of any kind, and no work-arrangement field — <code>remote</code> can only be inferred from the location string. Employment type is absent too, so full-time versus contract is not distinguishable from this endpoint.</p>
+
+<h2>Mistakes that cost us time</h2>
+<dl>
+  <dt><code>content=true</code> is not the default.</dt>
+  <dd>Without it you get titles and links only, and it is easy to conclude Greenhouse has no descriptions.</dd>
+  <dt>Two domains, one slug.</dt>
+  <dd>Boards moved from <code>boards.greenhouse.io</code> to <code>job-boards.greenhouse.io</code>. Both resolve, and the API host is a third name — <code>boards-api.greenhouse.io</code>.</dd>
+  <dt>Departments nest.</dt>
+  <dd>A posting carries an array of offices and departments rather than one string. Flattening to the first element loses information for employers who tag several.</dd>
+</dl>
+
+<h2>So should you use it</h2>
+<p><strong>Yes, for</strong> a broad, description-rich corpus across venture-backed and mid-market employers.</p>
+<p><strong>No, for</strong> anything about pay. Four platforms publish compensation and this is not one of them.</p>
+<p>
+  How Greenhouse compares with the other eleven on the same four fields is on the
+  <a href="./ats-api-fields.html">comparison page</a>. If you would rather not write and maintain a
+  client, <a href="https://apify.com/starbright_overlap/greenhouse-jobs-scraper">this Actor</a> reads Greenhouse
+  and emits the same row shape as the other eleven, and
+  <a href="https://apify.com/starbright_overlap/ats-database">ATS Database</a> is a free lookup for
+  finding which platform a given company is on.
+</p>
+
+<h2>Finding the boards</h2>
+<p>
+  Greenhouse boards came almost entirely from the Common Crawl URL index — 2,996 on the
+  first pass. Re-harvesting the same platform from the Wayback CDX index later added only
+  <strong>131 more from 3,268 candidates, a 4% yield</strong>. That number is the useful one: it
+  says Greenhouse coverage is mature, and further sweeping is not where the remaining boards are.
+  One notable hole survived both passes — Stripe, whose board answers fine but never appeared in
+  either index. Famous companies are worth checking by hand.
+</p>
+
+<footer>
+  Measured 2026-08-24 · <a href="./ats-api-fields.html">All twelve compared</a> ·
+  <a href="./">Recipes and code</a> ·
+  <a href="https://github.com/HwangByeongSeon/ats-job-feed-recipes">GitHub</a>
+</footer>
+
+</div>
+</body>
+</html>

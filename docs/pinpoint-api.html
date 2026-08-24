@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pinpoint jobs API: what the public endpoint actually returns</title>
+<meta name="description" content="Pinpoint jobs API: what the public endpoint returns and what it does not, measured across every live board in our registry.">
+<link rel="canonical" href="https://hwangbyeongseon.github.io/ats-job-feed-recipes/pinpoint-api.html">
+<style>
+  :root {
+    --bg: #ffffff; --fg: #1b1f24; --muted: #5b6673; --line: #e3e7ec;
+    --accent: #0b62d0; --code-bg: #f4f6f8; --card: #fafbfc;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12161b; --fg: #e6eaf0; --muted: #9aa6b4; --line: #262d36;
+      --accent: #6fb0ff; --code-bg: #1a2029; --card: #171d24;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 3rem 1.25rem 5rem; }
+  h1 { font-size: 2rem; line-height: 1.25; margin: 0 0 .5rem; letter-spacing: -.02em; }
+  h2 { font-size: 1.25rem; margin: 2.75rem 0 .75rem; letter-spacing: -.01em; }
+  p { margin: 0 0 1rem; }
+  a { color: var(--accent); }
+  .lede { color: var(--muted); font-size: 1.05rem; }
+  code, pre {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .875em;
+  }
+  code { background: var(--code-bg); padding: .12em .38em; border-radius: 4px; }
+  pre {
+    background: var(--code-bg); padding: .9rem 1rem; border-radius: 8px;
+    overflow-x: auto; border: 1px solid var(--line);
+  }
+  pre code { background: none; padding: 0; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; margin: 0 0 1rem; font-size: .93rem; }
+  th, td { text-align: left; padding: .5rem .7rem; border-bottom: 1px solid var(--line); }
+  th { font-weight: 600; color: var(--muted); font-size: .82rem; text-transform: uppercase; letter-spacing: .04em; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.total td { font-weight: 700; border-top: 2px solid var(--line); border-bottom: none; }
+  .note {
+    background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--accent);
+    padding: .85rem 1rem; border-radius: 0 8px 8px 0; margin: 0 0 1rem; color: var(--muted);
+  }
+  footer { margin-top: 3.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
+  img { max-width: 100%; }
+</style>
+<style>
+  .no { color: var(--muted); }
+  dt { font-weight: 600; margin-top: 1rem; }
+  dd { margin: .2rem 0 0; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<p style="margin-bottom:.4rem"><a href="./ats-api-fields.html">← All twelve ATS APIs compared</a></p>
+<h1>Pinpoint jobs API</h1>
+<p class="lede">Small, UK-weighted, and the best structured pay data of the twelve — separate numbers rather than a sentence, on more than two in five postings.</p>
+
+<h2>The endpoint</h2>
+<pre><code>GET https://{company}.pinpointhq.com/postings.json</code></pre>
+<p>No key, no login. The slug is the subdomain in <code>{company}.pinpointhq.com</code>.</p>
+<pre><code>curl -s 'https://acme.pinpointhq.com/postings.json'</code></pre>
+
+<h2>What it returns, measured</h2>
+<p class="note">
+  Measured across <strong>every live Pinpoint board in our registry — 17,302 postings from
+  620 boards</strong>, not a sample. <code>yes</code> means 99.5% or more; <code>no</code>
+  means the field does not exist on this endpoint.
+</p>
+<div class="scroll">
+<table>
+  <thead><tr><th>Field</th><th>Pinpoint</th></tr></thead>
+  <tbody>
+    <tr><td>Posting date</td><td><span class="no">no</span></td></tr>
+    <tr><td>Description</td><td>yes</td></tr>
+    <tr><td>Pay</td><td><strong>42.5%</strong></td></tr>
+    <tr><td>Marked remote</td><td><strong>8.8%</strong></td></tr>
+  </tbody>
+</table>
+</div>
+<p>Title, company, location and an apply URL come back on every row.</p>
+
+<h2>What it is good at</h2>
+<p>Pay arrives as minimum, maximum, currency and period as distinct fields on <strong>42.5%</strong> of postings. Descriptions are on every row and split into real sections — summary, responsibilities, required skills — rather than one blob.</p>
+
+<h2>Where it falls short</h2>
+<p>No posting date. Pinpoint exposes a deadline rather than a publish timestamp, so freshness filters cannot act on these rows. It is also the smallest board count here at 620.</p>
+
+<h2>Mistakes that cost us time</h2>
+<dl>
+  <dt>A fixed rate arrives as min equal to max.</dt>
+  <dd>Rendering that as a range gives you <code>"16–16 USD hour"</code>. Collapse it to one number.</dd>
+  <dt><code>deadline_at</code> is not a publish date.</dt>
+  <dd>It is when applications close, and using it as an age proxy inverts the meaning.</dd>
+  <dt>Small sample per board.</dt>
+  <dd>With 620 boards, a single large employer moves any aggregate you compute. Measure across all of them, not a sample.</dd>
+</dl>
+
+<h2>So should you use it</h2>
+<p><strong>Yes, for</strong> salary benchmarking where you need numbers you can compute on.</p>
+<p><strong>No, for</strong> freshness, and for volume.</p>
+<p>
+  How Pinpoint compares with the other eleven on the same four fields is on the
+  <a href="./ats-api-fields.html">comparison page</a>. If you would rather not write and maintain a
+  client, <a href="https://apify.com/starbright_overlap/pinpoint-jobs-scraper">this Actor</a> reads Pinpoint
+  and emits the same row shape as the other eleven, and
+  <a href="https://apify.com/starbright_overlap/ats-database">ATS Database</a> is a free lookup for
+  finding which platform a given company is on.
+</p>
+
+<h2>Finding the boards</h2>
+<p>
+  Pinpoint is the one platform where the archive is close to useless. A full Wayback
+  sweep of <code>pinpointhq.com</code> returned 84 subdomains against the <strong>620</strong>
+  boards we already had from other sources, and only two of them were new. If you are building your
+  own registry, do not expect the usual URL indexes to find this one for you.
+</p>
+
+<footer>
+  Measured 2026-08-24 · <a href="./ats-api-fields.html">All twelve compared</a> ·
+  <a href="./">Recipes and code</a> ·
+  <a href="https://github.com/HwangByeongSeon/ats-job-feed-recipes">GitHub</a>
+</footer>
+
+</div>
+</body>
+</html>

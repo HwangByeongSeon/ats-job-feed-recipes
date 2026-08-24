@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workday jobs API: what the public endpoint actually returns</title>
+<meta name="description" content="Workday jobs API: what the public endpoint returns and what it does not, measured across every live board in our registry.">
+<link rel="canonical" href="https://hwangbyeongseon.github.io/ats-job-feed-recipes/workday-api.html">
+<style>
+  :root {
+    --bg: #ffffff; --fg: #1b1f24; --muted: #5b6673; --line: #e3e7ec;
+    --accent: #0b62d0; --code-bg: #f4f6f8; --card: #fafbfc;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12161b; --fg: #e6eaf0; --muted: #9aa6b4; --line: #262d36;
+      --accent: #6fb0ff; --code-bg: #1a2029; --card: #171d24;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 3rem 1.25rem 5rem; }
+  h1 { font-size: 2rem; line-height: 1.25; margin: 0 0 .5rem; letter-spacing: -.02em; }
+  h2 { font-size: 1.25rem; margin: 2.75rem 0 .75rem; letter-spacing: -.01em; }
+  p { margin: 0 0 1rem; }
+  a { color: var(--accent); }
+  .lede { color: var(--muted); font-size: 1.05rem; }
+  code, pre {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .875em;
+  }
+  code { background: var(--code-bg); padding: .12em .38em; border-radius: 4px; }
+  pre {
+    background: var(--code-bg); padding: .9rem 1rem; border-radius: 8px;
+    overflow-x: auto; border: 1px solid var(--line);
+  }
+  pre code { background: none; padding: 0; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; margin: 0 0 1rem; font-size: .93rem; }
+  th, td { text-align: left; padding: .5rem .7rem; border-bottom: 1px solid var(--line); }
+  th { font-weight: 600; color: var(--muted); font-size: .82rem; text-transform: uppercase; letter-spacing: .04em; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.total td { font-weight: 700; border-top: 2px solid var(--line); border-bottom: none; }
+  .note {
+    background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--accent);
+    padding: .85rem 1rem; border-radius: 0 8px 8px 0; margin: 0 0 1rem; color: var(--muted);
+  }
+  footer { margin-top: 3.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
+  img { max-width: 100%; }
+</style>
+<style>
+  .no { color: var(--muted); }
+  dt { font-weight: 600; margin-top: 1rem; }
+  dd { margin: .2rem 0 0; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<p style="margin-bottom:.4rem"><a href="./ats-api-fields.html">← All twelve ATS APIs compared</a></p>
+<h1>Workday jobs API</h1>
+<p class="lede">Where the enterprise employers are. Also the most awkward endpoint of the twelve, and the one most likely to hand you numbers that are quietly wrong.</p>
+
+<h2>The endpoint</h2>
+<pre><code>POST https://{tenant}.{cluster}.myworkdayjobs.com/wday/cxs/{tenant}/{site}/jobs</code></pre>
+<p>No key, no login. The slug is three parts, not one — the tenant, the cluster (<code>wd1</code>, <code>wd5</code>, <code>wd103</code>…) and the site name, all visible in the careers URL <code>{tenant}.{cluster}.myworkdayjobs.com/en-US/{site}</code>.</p>
+<pre><code>curl -s -X POST 'https://acme.wd5.myworkdayjobs.com/wday/cxs/{tenant}/acmecareers/jobs' \
+  -H 'Content-Type: application/json' \
+  -d '{"appliedFacets":{},"limit":20,"offset":0,"searchText":""}'</code></pre>
+
+<h2>What it returns, measured</h2>
+<p class="note">
+  Measured across <strong>every live Workday board in our registry — 41,683 postings from
+  2,658 boards</strong>, not a sample. <code>yes</code> means 99.5% or more; <code>no</code>
+  means the field does not exist on this endpoint.
+</p>
+<div class="scroll">
+<table>
+  <thead><tr><th>Field</th><th>Workday</th></tr></thead>
+  <tbody>
+    <tr><td>Posting date</td><td><strong>78.2%</strong></td></tr>
+    <tr><td>Description</td><td><span class="no">no</span></td></tr>
+    <tr><td>Pay</td><td><span class="no">no</span></td></tr>
+    <tr><td>Marked remote</td><td><span class="no">no</span></td></tr>
+  </tbody>
+</table>
+</div>
+<p>Title, company, location and an apply URL come back on every row.</p>
+
+<h2>What it is good at</h2>
+<p>By far the deepest boards. A single Workday tenant can carry tens of thousands of open postings — the largest board in our registry has over 93,000. If you want volume from household-name employers, it is here.</p>
+
+<h2>Where it falls short</h2>
+<p>The list endpoint carries no description, no pay and no department. Dates are prose — <code>"Posted Today"</code>, <code>"Posted 30+ Days Ago"</code> — so only <strong>78.2%</strong> of rows resolve to a real timestamp, and the rest are genuinely unknown rather than old.</p>
+
+<h2>Mistakes that cost us time</h2>
+<dl>
+  <dt><code>total</code> saturates at 2000.</dt>
+  <dd>It is not the number of postings. The <code>facets</code> counts are, and they match <code>total</code> exactly on boards that have not saturated.</dd>
+  <dt>The API serves rows past the end.</dt>
+  <dd>Probing offsets until a page comes back empty never terminates. We recorded twelve boards at a 60,000 probe ceiling once and would have advertised 720,000 postings that did not exist.</dd>
+  <dt>Site names are case-insensitive.</dt>
+  <dd>The same board arrives twice under different casing unless you lowercase the key.</dd>
+  <dt>Twenty rows per request.</dt>
+  <dd>A fifth of what the other platforms return, so a deep board is a lot of round trips.</dd>
+</dl>
+
+<h2>So should you use it</h2>
+<p><strong>Yes, for</strong> volume and large-employer coverage.</p>
+<p><strong>No, for</strong> anything needing description, pay, department, or a dependable date.</p>
+<p>
+  How Workday compares with the other eleven on the same four fields is on the
+  <a href="./ats-api-fields.html">comparison page</a>. If you would rather not write and maintain a
+  client, <a href="https://apify.com/starbright_overlap/workday-jobs-scraper">this Actor</a> reads Workday
+  and emits the same row shape as the other eleven, and
+  <a href="https://apify.com/starbright_overlap/ats-database">ATS Database</a> is a free lookup for
+  finding which platform a given company is on.
+</p>
+
+<h2>Finding the boards</h2>
+<p>
+  Workday keys are compound — cluster, tenant and site — so a board is not identified by
+  one string, and the same board arrives twice from archive URLs unless the site name is
+  lowercased. Our first pass also probed offsets until a page came back empty, which never
+  terminates on this API; twelve boards hit a 60,000 probe ceiling and would have advertised
+  720,000 postings that do not exist. The registry holds <strong>2,658</strong> Workday boards.
+</p>
+
+<footer>
+  Measured 2026-08-24 · <a href="./ats-api-fields.html">All twelve compared</a> ·
+  <a href="./">Recipes and code</a> ·
+  <a href="https://github.com/HwangByeongSeon/ats-job-feed-recipes">GitHub</a>
+</footer>
+
+</div>
+</body>
+</html>
